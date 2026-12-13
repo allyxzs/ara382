@@ -1,0 +1,17 @@
+#!/bin/sh
+# ARA 382 — Desenhos combinatórios em Uiua.
+# Localiza o Uiua: $UIUA_BIN, ~/uiua-ara382/uiua, ./uiua/uiua ou "uiua" do PATH.
+set -eu
+DIR=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
+if [ -n "${UIUA_BIN:-}" ]; then
+    UIUA=$UIUA_BIN
+elif [ -n "${HOME:-}" ] && [ -x "$HOME/uiua-ara382/uiua" ]; then
+    UIUA=$HOME/uiua-ara382/uiua
+elif [ -x /home/hatch/uiua-ara382/uiua ]; then
+    UIUA=/home/hatch/uiua-ara382/uiua
+elif [ -x "$DIR/uiua/uiua" ]; then
+    UIUA=$DIR/uiua/uiua
+else
+    UIUA=uiua
+fi
+exec "$UIUA" run --no-format "$DIR/src/ara382.ua" -- "$@"
