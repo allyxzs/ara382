@@ -1,0 +1,28 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  testes:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Instalar Uiua 0.19.1 (release oficial)
+        run: |
+          curl -sL -o /tmp/uiua.zip \
+            https://github.com/uiua-lang/uiua/releases/download/0.19.1/uiua-bin-x86_64-unknown-linux-gnu-no-audio.zip
+          mkdir -p "$HOME/uiua-ara382"
+          python3 -c "import zipfile; zipfile.ZipFile('/tmp/uiua.zip').extractall('$HOME/uiua-ara382')"
+          chmod +x "$HOME/uiua-ara382/uiua"
+          "$HOME/uiua-ara382/uiua" --version
+      - name: Testes
+        run: |
+          chmod +x bin/ara382
+          ./bin/ara382 --version
+          sh tests/testes.sh
+      - name: Gráfico determinístico
+        run: |
+          ./bin/ara382 grafico > assets/grafico.svg
+          git diff --exit-code assets/grafico.svg
